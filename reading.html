@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorer">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Reading Fluency Scorer</title>
+<style>
+/* VOICE: calm, practical classroom tool; the teacher's eyes stay on the passage.
+   IDEA: the examiner's scoring copy of a reading probe, marked in red and blue pen.
+   PICTURE: the passage itself, large and tappable, with a live score sheet beside it.
+   COLOUR and TYPE: white paper, graphite ink, pencil-yellow accent, red pen errors, blue pen SC; Lexend UI, Atkinson Hyperlegible passage.
+   LAYOUT: top strip with student + timer, passage left, score sheet right; stacks on narrow screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ef,#15161a);--paper:light-dark(#fff,#1e2026);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#62656e,#a3a6ae);
+--line:light-dark(#dcdad3,#33363e);--pencil:#f2c230;--pencilInk:#2a2200;--red:light-dark(#c8231b,#ff6b5e);--redBg:light-dark(#fde5e2,#4a1d1a);
+--blue:light-dark(#1f56c9,#7aa5ff);--blueBg:light-dark(#e2ebff,#1b2a4d);--dim:light-dark(#b9b8b2,#4b4e56)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:20px;margin:0 0 10px}
+.top{background:var(--pencil);color:var(--pencilInk);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.top p{margin:2px 0 0;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(3vw,14px) 40px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+label{font-size:13px;color:var(--soft);display:block}
+input,textarea,select{font:16px Lexend,system-ui,sans-serif;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+textarea{min-height:200px;font-family:"Atkinson Hyperlegible",sans-serif;line-height:1.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{font:600 15px Lexend,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--soft)}
+.btn.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font:700 clamp(34px,5vw,46px)/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);padding:6px 16px;border-radius:10px;min-width:150px;text-align:center}
+.clock.done{background:var(--red);color:#fff;animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.clock.done{animation:none}}
+.top .btn{border-color:rgba(0,0,0,.25);background:#fff;color:#1d1f24}
+.top .btn.go{background:#1d1f24;color:#fff}
+.ptitle{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.ptitle h2{margin:0}
+.hint{font-size:14px;color:var(--soft);margin:0}
+.passage{font:22px/2.1 "Atkinson Hyperlegible",sans-serif;margin-top:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.passage p{margin:0 0 14px}
+.w{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;padding:2px 3px;margin:0 1px;border-radius:5px;cursor:pointer;position:relative;line-height:1.5}
+.w:hover{background:light-dark(#f3f1ea,#2a2d35)}
+.w.e{color:var(--red);background:var(--redBg);text-decoration:line-through 2px}
+.w.sc{color:var(--blue);background:var(--blueBg)}
+.w.sc::after{content:"SC";position:absolute;top:-13px;right:-4px;font:700 11px/1 Lexend,sans-serif;color:#fff;background:var(--blue);padding:2px 4px;border-radius:4px}
+.w.stop{box-shadow:inset -4px 0 0 var(--ink);padding-right:9px;border-radius:5px 0 0 5px}
+.w.stop::before{content:"STOP";position:absolute;bottom:-14px;right:-6px;font:700 10px/1 Lexend,sans-serif;color:var(--paper);background:var(--ink);padding:2px 4px;border-radius:3px}
+.w.after{color:var(--dim)}
+.w.after.e,.w.after.sc{opacity:.45}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.legend b{font-weight:600;color:var(--ink)}
+.sw{display:inline-block;padding:0 6px;border-radius:4px;font-weight:700}
+.sw.e{color:var(--red);background:var(--redBg);text-decoration:line-through}
+.sw.sc{color:var(--blue);background:var(--blueBg)}
+.mode{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mode button{font:600 14px Lexend,sans-serif;min-height:44px;padding:6px 12px;border:0;background:var(--paper);color:var(--soft);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.big{font:700 clamp(48px,7vw,64px)/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:24px}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.meter i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:0}
+dt,dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+dt.r{color:var(--red)}dt.b{color:var(--blue)}
+.formula{font-size:14px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:14px 0}
+.formula b{white-space:nowrap}
+.warn{font-size:14px;color:var(--red);font-weight:600;margin:10px 0 0}
+.msg{font-size:14px;color:var(--soft);min-height:1.5em;margin:8px 0 0}
+details.edit{margin-bottom:16px}
+details.edit summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td .x{min-height:36px;padding:4px 10px;font-size:13px}
+.empty{color:var(--soft);font-size:15px;padding:12px 0}
+.warnbar{background:var(--redBg);color:var(--red);font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px;margin:10px 0 0}
+.foot{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px) 30px;font-size:13px;color:var(--soft)}
+textarea.csv{min-height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:10px}
+@media(max-width:600px){.passage{font-size:20px}.clock{min-width:120px}}
+.home{display:inline-flex;align-items:center;min-height:36px;color:inherit;font:600 15px system-ui,sans-serif;text-decoration:none;opacity:.85;margin-bottom:2px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="home" href="index.html">‹ Home</a>
+    <h1>Reading Fluency Scorer</h1>
+    <p>Click a missed word · click again for SC · right-click the last word read</p>
+  </div>
+  <div class="timer">
+    <div class="clock" id="clock" aria-live="polite">1:00</div>
+    <button class="btn go" id="tStart">Start</button>
+    <button class="btn" id="tReset">Reset</button>
+    <label style="color:inherit">Seconds<select id="tLen" style="width:90px"><option>60</option><option>30</option><option>90</option><option>120</option></select></label>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="meta">
+    <div><label for="sName">Student</label><input id="sName" autocomplete="off" placeholder="Student name"></div>
+    <div><label for="sGrade">Grade</label><input id="sGrade" autocomplete="off" placeholder="e.g. 2"></div>
+    <div><label for="sDate">Date</label><input id="sDate" type="date"></div>
+    <div><label for="sProbe">Benchmark / progress monitoring</label><select id="sProbe"><option>Progress monitoring</option><option>Benchmark – Beginning</option><option>Benchmark – Middle</option><option>Benchmark – End</option></select></div>
+  </div>
+
+  <details class="edit" id="editBox">
+    <summary>Change the passage (paste your own)</summary>
+    <div class="card">
+      <label for="pTitle">Passage title</label>
+      <input id="pTitle" placeholder="Passage title">
+      <label for="pText" style="margin-top:10px">Passage text — leave a blank line between paragraphs</label>
+      <textarea id="pText"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn go" id="pUse">Use this passage</button>
+        <span class="hint">Using a new passage clears the current marks.</span>
+      </div>
+    </div>
+  </details>
+
+  <div class="grid">
+    <section class="card">
+      <div class="ptitle">
+        <h2 id="pHead">Passage</h2>
+        <div class="row">
+          <span class="hint">Tap does:</span>
+          <div class="mode" role="group" aria-label="What a tap or click does">
+            <button id="mErr" aria-pressed="true">Mark error / SC</button>
+            <button id="mStop" aria-pressed="false">Mark last word</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="pCount"></p>
+      <div class="passage" id="passage"></div>
+      <div class="legend">
+        <span><span class="sw e">word</span> 1 click = error</span>
+        <span><span class="sw sc">word</span> 2 clicks = self-correct (counts correct)</span>
+        <span>3 clicks = clear</span>
+        <span><b>Right-click</b> (or long-press) = last word read</span>
+        <span><b>Ctrl+Z</b> = undo</span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="clearMarks">Clear marks</button>
+      </div>
+    </section>
+
+    <aside class="card" aria-live="polite">
+      <h2>Score sheet</h2>
+      <label>Accuracy</label>
+      <div class="big" id="acc">—</div>
+      <div class="meter"><i id="accBar"></i></div>
+      <dl>
+        <dt>Total words read</dt><dd id="vTotal">—</dd>
+        <dt class="r">Errors</dt><dd id="vErr">0</dd>
+        <dt>Words read correctly</dt><dd id="vWrc">—</dd>
+        <dt class="b">Self-corrections (SC)</dt><dd id="vSc">0</dd>
+        <dt>Time used</dt><dd id="vTime">0 s</dd>
+        <dt>Words correct per minute</dt><dd id="vWcpm">—</dd>
+      </dl>
+      <div class="formula" id="formula">Accuracy = <b>words read correctly</b> ÷ <b>total words read</b> × 100</div>
+      <p class="warn" id="stopWarn">Right-click the last word the student read to finish the calculations.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn go" id="save">Add to results</button>
+        <button class="btn" id="next">Next student</button>
+      </div>
+      <p class="msg" id="msg"></p>
+    </aside>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <div class="ptitle"><h2>Results</h2>
+      <div class="row"><button class="btn go" id="dlCsv">Download CSV</button><button class="btn" id="copyCsv">Copy for Google Sheets</button><button class="btn" id="clearHist">Clear results</button></div>
+    </div>
+    <p class="hint">Nothing is saved on this computer. Results disappear when you close this page, so download or copy them first. To open the CSV in Google Sheets: File › Import › Upload.</p>
+    <div class="warnbar" id="unsaved" hidden>You have results that haven't been downloaded or copied yet.</div>
+    <div class="scroll" id="hist"></div>
+    <textarea class="csv" id="csvOut" readonly hidden aria-label="CSV text"></textarea>
+  </section>
+</main>
+<footer class="foot">Reading Fluency Scorer v1.0 · Single-teacher license · Student information stays on this computer and is never saved or sent anywhere. Not affiliated with or endorsed by the University of Oregon, Amplify, or DIBELS®.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* long-press = right-click on iPads and other touch screens */
+let lastLong=0;
+function longPress(box,sel,fn){
+  let t=null,fired=false,sx=0,sy=0;
+  const cancel=()=>{clearTimeout(t);t=null};
+  box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest(sel);if(!el)return;fired=false;sx=e.clientX;sy=e.clientY;
+    t=setTimeout(()=>{t=null;fired=true;lastLong=Date.now();fn(el)},500)});
+  box.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>12)cancel()});
+  box.addEventListener('pointerup',cancel);box.addEventListener('pointercancel',cancel);
+  box.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+}
+const recentLong=()=>Date.now()-lastLong<1200;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let exported=0;
+
+const SAMPLE_TITLE='The Lost Kite (sample passage)';
+const SAMPLE=`Maya had a red kite with a long blue tail. Every Saturday she took it to the big hill behind her school. The wind was strong up there, and the kite flew higher than the trees.
+
+One windy morning, the string slipped out of her hands. The kite danced over the fence and into the field next door. Maya ran as fast as she could, but the kite kept going.
+
+At last it landed in an old apple tree. A farmer named Mr. Diaz saw her looking up at the branches. He brought a tall ladder and climbed up slowly. When he handed the kite back to Maya, she smiled and thanked him. From then on, she tied the string around her wrist.`;
+
+let active={text:'',title:''},words=[],paras=[],marks=[],stop=-1,mode='err',hist=[];
+let tLen=60,elapsed=0,running=false,t0=0,raf=0;
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+function parse(text){
+  words=[];paras=[];
+  text.trim().split(/\n\s*\n/).forEach(p=>{
+    const ws=p.split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w));
+    if(ws.length){paras.push([words.length,ws.length]);words.push(...ws)}
+  });
+}
+
+function render(){
+  $('passage').innerHTML=paras.map(([s,n])=>'<p>'+words.slice(s,s+n).map((w,j)=>`<button class="w" data-i="${s+j}">${esc(w)}</button>`).join(' ')+'</p>').join('');
+  $('pCount').textContent=words.length+' words in this passage';
+  paint();
+}
+
+function paint(){
+  const btns=$('passage').querySelectorAll('.w');
+  btns.forEach(b=>{const i=+b.dataset.i;
+    b.className='w'+(marks[i]===1?' e':marks[i]===2?' sc':'')+(i===stop?' stop':'')+(stop>=0&&i>stop?' after':'');
+    b.setAttribute('aria-label',words[i]+(marks[i]===1?', error':marks[i]===2?', self-corrected':'')+(i===stop?', last word read':''));
+  });
+  score();save();
+}
+
+function score(){
+  const end=stop>=0?stop:-1;
+  let err=0,sc=0;
+  for(let i=0;i<words.length;i++){if(end>=0&&i>end)break;if(marks[i]===1)err++;if(marks[i]===2)sc++}
+  const secs=Math.round(elapsed/1000);
+  $('vErr').textContent=err;$('vSc').textContent=sc;$('vTime').textContent=secs+' s';
+  if(end<0){
+    ['vTotal','vWrc','vWcpm','acc'].forEach(k=>$(k).textContent='—');$('accBar').style.width='0';
+    $('stopWarn').hidden=false;
+    $('formula').innerHTML='Accuracy = <b>words read correctly</b> ÷ <b>total words read</b> × 100';
+    return null;
+  }
+  $('stopWarn').hidden=true;
+  const total=end+1,wrc=total-err,acc=total?wrc/total*100:0;
+  const wcpm=secs>0?Math.round(wrc*60/secs):null;
+  $('vTotal').textContent=total;$('vWrc').textContent=wrc;
+  $('vWcpm').textContent=wcpm===null?'—':wcpm;
+  $('acc').innerHTML=acc.toFixed(1)+'<small>%</small>';
+  $('accBar').style.width=acc+'%';
+  $('formula').innerHTML=`Accuracy = <b>${wrc}</b> ÷ <b>${total}</b> × 100 = <b>${acc.toFixed(1)}%</b><br>Words correct = ${total} read − ${err} errors (SCs count as correct)`;
+  return {total,err,sc,wrc,acc:+acc.toFixed(1),secs,wcpm};
+}
+
+/* undo stack */
+let undoStack=[];
+function snap(){undoStack.push({marks:marks.slice(),stop});if(undoStack.length>200)undoStack.shift()}
+function undo(){const s=undoStack.pop();if(!s)return;marks=s.marks;stop=s.stop;paint()}
+
+function clickWord(i){snap();marks[i]=((marks[i]||0)+1)%3;paint()}
+function stopWord(i){snap();stop=stop===i?-1:i;paint()}
+
+$('passage').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;const i=+b.dataset.i;mode==='stop'?stopWord(i):clickWord(i)});
+$('passage').addEventListener('contextmenu',e=>{const b=e.target.closest('.w');if(!b)return;e.preventDefault();if(!recentLong())stopWord(+b.dataset.i)});
+longPress($('passage'),'.w',b=>stopWord(+b.dataset.i));
+
+function setMode(m){mode=m;$('mErr').setAttribute('aria-pressed',m==='err');$('mStop').setAttribute('aria-pressed',m==='stop')}
+$('mErr').onclick=()=>setMode('err');$('mStop').onclick=()=>setMode('stop');
+$('undo').onclick=undo;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('clearMarks').onclick=()=>{snap();marks=[];stop=-1;paint();flash('Marks cleared. Press Undo to bring them back.')};
+
+/* timer */
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function tick(){
+  elapsed=Math.min(tLen*1000,performance.now()-t0);
+  $('clock').textContent=fmt(tLen*1000-elapsed);
+  if(elapsed>=tLen*1000){running=false;$('tStart').textContent='Start';$('clock').classList.add('done');
+    flash('Time! Right-click the last word the student read.');score();save();return}
+  if(Math.floor(elapsed/1000)!==score.lastS){score.lastS=Math.floor(elapsed/1000);score()}
+  raf=requestAnimationFrame(tick);
+}
+$('tStart').onclick=()=>{
+  if(running){running=false;cancelAnimationFrame(raf);$('tStart').textContent='Resume';score();save();return}
+  if(elapsed>=tLen*1000)return flash('Time is up. Press Reset to time again.');
+  running=true;t0=performance.now()-elapsed;$('tStart').textContent='Pause';$('clock').classList.remove('done');tick();
+};
+function resetTimer(){running=false;cancelAnimationFrame(raf);elapsed=0;$('clock').textContent=fmt(tLen*1000);$('clock').classList.remove('done');$('tStart').textContent='Start';score();save()}
+$('tReset').onclick=resetTimer;
+$('tLen').onchange=e=>{tLen=+e.target.value;resetTimer()};
+
+/* passage editor */
+$('pUse').onclick=()=>{
+  const t=$('pText').value;if(!t.trim())return flash('Paste a passage first.');
+  parse(t);active={text:t,title:$('pTitle').value.trim()};marks=[];stop=-1;undoStack=[];
+  $('pHead').textContent=$('pTitle').value.trim()||'Passage';render();$('editBox').open=false;
+  flash('Passage loaded: '+words.length+' words.');
+};
+
+/* save / history */
+let msgT;function flash(s){$('msg').textContent=s;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',6000)}
+function save(){}
+['sName','sGrade','sDate','sProbe'].forEach(id=>$(id).addEventListener('input',save));
+
+$('save').onclick=()=>{
+  const r=score();if(!r)return flash('Right-click the last word read before adding the result.');
+  const name=$('sName').value.trim();if(!name){$('sName').focus();return flash('Type the student’s name first.')}
+  hist.push({name,grade:$('sGrade').value.trim(),date:$('sDate').value,probe:$('sProbe').value,passage:$('pHead').textContent,...r,errWords:words.filter((w,i)=>marks[i]===1&&i<=stop).join(' ')});
+  drawHist();flash('Added '+name+'. Remember to download or copy before closing.');
+};
+$('next').onclick=()=>{marks=[];stop=-1;undoStack=[];$('sName').value='';resetTimer();paint();$('sName').focus();flash('Ready for the next student.')};
+
+const cols=[['date','Date'],['name','Student'],['grade','Grade'],['probe','Type'],['passage','Passage'],['total','Read',1],['err','Errors',1],['sc','SC',1],['wrc','Correct',1],['acc','Accuracy %',1],['secs','Seconds',1],['wcpm','WCPM',1],['errWords','Missed words']];
+function drawHist(){
+  $('csvOut').hidden=true;$('unsaved').hidden=hist.length<=exported;
+  if(!hist.length){$('hist').innerHTML='<p class="empty">No results yet. Score a reading, then press Add to results.</p>';return}
+  $('hist').innerHTML='<table><thead><tr>'+cols.map(c=>`<th${c[2]?' class="n"':''}>${c[1]}</th>`).join('')+'<th></th></tr></thead><tbody>'+
+    hist.map((h,k)=>'<tr>'+cols.map(c=>`<td${c[2]?' class="n"':''}>${esc(h[c[0]]??'')}</td>`).join('')+`<td><button class="btn x" data-k="${k}">Remove</button></td></tr>`).join('')+'</tbody></table>';
+}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;hist.splice(+b.dataset.k,1);exported=Math.min(exported,hist.length);drawHist()});
+$('copyCsv').onclick=async()=>{
+  if(!hist.length)return flash('Nothing to copy yet.');
+  const t=table('\t');
+  try{await navigator.clipboard.writeText(t);exported=hist.length;drawHist();flash('Copied. Click cell A1 in Google Sheets and paste (Ctrl+V).')}
+  catch(e){const ta=$('csvOut');ta.value=t;ta.hidden=false;ta.select();exported=hist.length;$('unsaved').hidden=true;flash('Press Ctrl+C to copy the selected text, then paste into Google Sheets.')}
+};
+function table(sep){
+  const q=v=>{v=String(v??'');return sep===','&&/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v.replace(/[\t\n]/g,' ')};
+  return [cols.map(c=>c[1]).join(sep),...hist.map(h=>cols.map(c=>q(h[c[0]])).join(sep))].join('\n');
+}
+$('dlCsv').onclick=()=>{
+  if(!hist.length)return flash('Nothing to download yet.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([table(',')],{type:'text/csv'}));
+  a.download='Reading-fluency-results-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();
+  exported=hist.length;drawHist();flash('Downloaded. In Google Sheets: File › Import › Upload.');
+};
+window.addEventListener('beforeunload',e=>{if(hist.length>exported){e.preventDefault();e.returnValue=''}});
+let armed=false;
+$('clearHist').onclick=()=>{
+  if(!hist.length)return;
+  if(!armed){armed=true;$('clearHist').textContent='Press again to clear';setTimeout(()=>{armed=false;$('clearHist').textContent='Clear results'},4000);return}
+  hist=[];exported=0;drawHist();armed=false;$('clearHist').textContent='Clear results';
+};
+
+/* load */
+const d=null;hist=[];
+$('pText').value=d&&d.text?d.text:SAMPLE;$('pTitle').value=d&&d.text?d.title:SAMPLE_TITLE;
+active={text:$('pText').value,title:$('pTitle').value};parse(active.text);$('pHead').textContent=$('pTitle').value||'Passage';
+if(d){marks=d.marks||[];stop=d.stop??-1;elapsed=d.elapsed||0;tLen=d.tLen||60;
+  $('sName').value=d.name||'';$('sGrade').value=d.grade||'';$('sDate').value=d.date||today();$('sProbe').value=d.probe||'Progress monitoring'}
+else $('sDate').value=today();
+if(stop>=words.length)stop=-1;
+$('tLen').value=String(tLen);$('clock').textContent=fmt(tLen*1000-elapsed);if(elapsed>0)$('tStart').textContent=elapsed>=tLen*1000?'Start':'Resume';
+render();drawHist();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

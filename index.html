@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorer">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Reading Fluency &amp; Maze Scorer</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#15161a);--paper:light-dark(#fff,#1e2026);--ink:light-dark(#1b1f23,#ecebe6);--soft:light-dark(#5e656c,#a3a6ae);--line:light-dark(#dcdad3,#33363e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#f2c230;color:#2a2200;padding:clamp(28px,5vw,56px) max(5vw,18px)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;font-size:18px;max-width:40em}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px) 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:#fff;border-radius:16px;padding:26px 24px;min-height:190px;position:relative;box-shadow:0 6px 22px rgba(0,0,0,.12)}
+a.card:active{transform:scale(.99)}
+a.card h2{font-size:28px;line-height:1.1;margin:0 0 10px}
+a.card p{margin:0;font-size:16px;opacity:.92}
+a.card span{position:absolute;right:22px;bottom:18px;font-weight:700;font-size:16px}
+.r{background:#1b1f23}.m{background:#0f6e6a}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:3px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-top:20px}
+section h3{margin:0 0 8px;font-size:19px}
+ol,ul{margin:0;padding-left:22px}li{margin:4px 0}
+.small{font-size:14px;color:var(--soft);margin-top:20px}
+#installed{display:none}
+@media (display-mode:standalone){#install{display:none}#installed{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reading Fluency &amp; Maze Scorer</h1>
+  <p>Score oral reading fluency and maze on your iPad or computer. Tap to mark, and the scores are calculated for you.</p>
+</header>
+<main>
+  <div class="cards">
+    <a class="card r" href="reading.html"><h2>Reading Fluency</h2><p>Tap a missed word for an error, tap again for SC. Long-press the last word read.</p><span>Open ›</span></a>
+    <a class="card m" href="maze.html"><h2>Maze</h2><p>Open your maze PDF, set the answer key once, then tap the student's choices.</p><span>Open ›</span></a>
+  </div>
+
+  <section id="install">
+    <h3>Put it on your iPad's Home Screen</h3>
+    <ol>
+      <li>In Safari, tap the <b>Share</b> button (the square with an arrow).</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open it from the new <b>Scorer</b> icon. After the first visit it also works without internet.</li>
+    </ol>
+  </section>
+  <section id="installed">
+    <h3>You're using the Home Screen app</h3>
+    <p style="margin:0">It works without internet. Tap a scorer above to begin.</p>
+  </section>
+
+  <section>
+    <h3>Student privacy</h3>
+    <ul>
+      <li>Everything runs on this device. Names and scores are never uploaded or sent anywhere.</li>
+      <li>Nothing is saved: results clear when the page closes. Use <b>Copy for Google Sheets</b> or <b>Download CSV</b> after each student or group.</li>
+      <li>On an iPad, switching to other apps can make Safari reload the page, so export before you leave the scorer.</li>
+    </ul>
+  </section>
+  <p class="small">Version 1.0 · Single-teacher license · Not affiliated with or endorsed by the University of Oregon, Amplify, or DIBELS®.</p>
+</main>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
