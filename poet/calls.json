@@ -1,0 +1,18 @@
+{
+  "checked": "2026-12-22",
+  "calls": [
+    {"id":"gemini-2027","name":"Gemini Magazine Poetry Open","deadline":"2027-01-02","fee":"$10 for up to 3 poems","free":false,"note":"First prize $1,000. Any subject, style or length. Unpublished work only.","url":"https://gemini-magazine.com/2027-poetry-open/"},
+    {"id":"rattle-chap-2027","name":"Rattle Chapbook Prize","deadline":"2027-01-15","fee":"Entry fee, last listed as $30","free":false,"note":"For a chapbook manuscript. Three winners each receive $5,000 and 500 copies.","url":"https://rattle.com/page/chapbookprize/"},
+    {"id":"highland-2027","name":"Highland Park Poetry Challenge","deadline":"2027-01-25","fee":"First poem free, then $4 each","free":true,"note":"Themes: human flight, movies, or the constanza form. 30 lines or fewer. No AI-written work.","url":"http://highlandparkpoetry.org/"},
+    {"id":"zocalo-2027","name":"Zócalo Public Square Poetry Prize","deadline":"2027-01-31","fee":"Free","free":true,"note":"$1,000 for a poem that evokes a connection to place.","url":"https://www.zocalopublicsquare.org/zocalo-poetry-prize-2027/"},
+    {"id":"magma-2027","name":"Magma Editors’ Prize","deadline":"2027-01-31","fee":"£8 first poem, £6 each after","free":false,"note":"UK magazine. Poems of up to 10 lines. First prize £1,000.","url":"https://magmapoetry.com/magma-poetry-competition-2026-27/"},
+    {"id":"iowa-2027","name":"The Iowa Review Awards","opens":"2027-01-01","deadline":"2027-01-31","fee":"$20","free":false,"note":"Up to 10 pages of poetry. Winner receives $1,500. Dates are the contest’s usual annual window.","url":"https://iowareview.org/submissions/iowa-review-awards/"},
+    {"id":"palette-short-2027","name":"Palette Poetry Short Poem Prize","deadline":"2027-02-07","fee":"Check the page for the fee","free":false,"note":"Poems of 14 lines or fewer.","url":"https://www.palettepoetry.com/submit/"},
+    {"id":"bsfs-2027","name":"Baltimore Science Fiction Society Poetry Contest","deadline":"2027-03-01","fee":"Free","free":true,"note":"Science fiction, fantasy, horror or science themes. Up to 2 poems of 60 lines. No AI-written work.","url":"https://www.bsfs.org/bsfspoetry.htm"},
+    {"id":"wergle-2027","name":"Wergle Flomp Humor Poetry Contest","deadline":"2027-04-01","fee":"Free","free":true,"note":"One funny poem, 250 lines at most.","url":"https://winningwriters.com/our-contests/wergle-flomp-humor-poetry-contest-free"},
+    {"id":"poetry-mag","name":"Poetry magazine","deadline":"2027-06-15","fee":"Free","free":true,"note":"2 to 6 unpublished poems, up to 10 pages. Work posted on social media counts as published.","url":"https://www.poetryfoundation.org/poetrymagazine/submit"},
+    {"id":"rattle","name":"Rattle","deadline":null,"fee":"Free","free":true,"note":"Up to 4 poems at a time, all year.","url":"https://rattle.com/page/submissions/"},
+    {"id":"palette-featured","name":"Palette Poetry, Featured Poetry","deadline":null,"fee":"Free","free":true,"note":"Poets at any stage. Unpublished work only, and social media counts as published.","url":"https://www.palettepoetry.com/submit/"},
+    {"id":"frontier-new","name":"Frontier Poetry, New Voices","deadline":null,"fee":"Free","free":true,"note":"For new and emerging poets. Last listed pay was $50 per poem.","url":"https://www.frontierpoetry.com/submit/"}
+  ]
+}
